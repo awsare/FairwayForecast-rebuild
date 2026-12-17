@@ -1,3 +1,8 @@
 .DS_Store
 data-generation/
 .github/modernize/
+__pycache__/
+.ipynb_checkpoints/
+mlruns/
+data/processed/
+.env
