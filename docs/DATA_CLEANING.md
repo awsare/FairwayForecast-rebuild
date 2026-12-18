@@ -17,19 +17,20 @@ Input: `data/raw/golf_demand_expanded_train.csv`. Output: `data/processed/golf_d
 | 8 | Drop duplicate rows | Removes exact repeat rows. | Repeats would count the same day twice. |
 | 9 | Fill in missing days | Adds a blank row for every calendar day with no row. `Month` and `Weekday` are rebuilt from `Date`. `Event` and `Holiday` are set to 0. | Lets `shift(7)` mean exactly 7 days ago. |
 | 10 | Mask COVID closure | `Crowdedness` is set to blank for 2020-04-08 to 2020-05-25. | The course was closed. Those zeros are not demand, so we don't want the model to learn them. |
-| 11 | Fill missing weather | See below. | Weather columns have gaps. |
+| 11 | Fill missing weather | See below. | Weather columns have gaps. Short ones are filled, long ones stay blank. |
 | 12 | Add lags | `lag_1` and `lag_7` are `Crowdedness` from 1 and 7 days earlier. | Recent crowds help predict today's. |
 | 13 | Save | Writes the cleaned CSV. | |
 
 ## Filling missing weather (step 11)
 
 1. **Sensor outage, 2018-07-10 to 2018-07-18:** the actual weather is blank, so copy in that day's forecast (`Fcst_` columns).
-2. **Any other gap:**
-   - `Outlook`, `Windy` (categories): most common value that month.
-   - `Temperature`, `Humidity` (numbers): average for that month.
+2. **Any other gap of 1-2 days:**
+   - `Outlook`, `Windy` (categories): carry the last value forward.
+   - `Temperature`, `Humidity` (numbers): interpolate linearly between the neighbouring days.
+3. **Longer gaps (the 21 missing days in 2017):** left blank, not invented.
 
-Caveat: the month average and mode are computed over the whole dataset, so a filled value can use information from later dates. This is fine for exploration, but compute them from training data only before evaluating a model.
+Caveat: interpolation uses the next known day, so a filled value can see at most 2 days ahead. That is small, but it is still a look-ahead.
 
 ## Rows that stay blank on purpose
 
-Closure days and missing days keep a blank `Crowdedness` so the calendar stays intact. When training, rows with a blank `Crowdedness`, `lag_1`, or `lag_7` are dropped (`train = df.dropna(...)`). The saved CSV still contains them.
+Closure days and missing days keep a blank `Crowdedness` (and, for the 21 missing days, blank weather) so the calendar stays intact. When training, rows with a blank `Crowdedness`, `lag_1`, or `lag_7` are dropped (`train = df.dropna(...)`). The saved CSV still contains them.
