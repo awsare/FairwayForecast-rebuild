@@ -1,7 +1,7 @@
 # Data Cleaning
 
-Everything here happens in [notebooks/01_clean_data.ipynb](../notebooks/01_clean_data.ipynb).
-Input: `data/raw/golf_demand_expanded_train.csv`. Output: `data/processed/golf_demand_expanded_train_cleaned.csv`.
+Everything here happens in [notebooks/01_clean.ipynb](../notebooks/01_clean.ipynb).
+Input: `data/raw/golf_demand_expanded_train.csv`. Output: `data/processed/train_cleaned.csv`.
 
 ## Steps
 
@@ -18,8 +18,7 @@ Input: `data/raw/golf_demand_expanded_train.csv`. Output: `data/processed/golf_d
 | 9 | Fill in missing days | Adds a blank row for every calendar day with no row. `Month` and `Weekday` are rebuilt from `Date`. `Event` and `Holiday` are set to 0. | Lets `shift(7)` mean exactly 7 days ago. |
 | 10 | Mask COVID closure | `Crowdedness` is set to blank for 2020-04-08 to 2020-05-25. | The course was closed. Those zeros are not demand, so we don't want the model to learn them. |
 | 11 | Fill missing weather | See below. | Weather columns have gaps. Short ones are filled, long ones stay blank. |
-| 12 | Add lags | `lag_1` and `lag_7` are `Crowdedness` from 1 and 7 days earlier. | Recent crowds help predict today's. |
-| 13 | Save | Writes the cleaned CSV. | |
+| 12 | Save | Writes the cleaned CSV. | |
 
 ## Filling missing weather (step 11)
 
@@ -33,4 +32,4 @@ Caveat: interpolation uses the next known day, so a filled value can see at most
 
 ## Rows that stay blank on purpose
 
-Closure days and missing days keep a blank `Crowdedness` (and, for the 21 missing days, blank weather) so the calendar stays intact. When training, rows with a blank `Crowdedness`, `lag_1`, or `lag_7` are dropped (`train = df.dropna(...)`). The saved CSV still contains them.
+Closure days and missing days keep a blank `Crowdedness` (and, for the 21 missing days, blank weather) so the calendar stays intact. When training, rows with a blank `Crowdedness` or a blank lag feature are dropped. The lag features are built in [notebooks/03_features.ipynb](../notebooks/03_features.ipynb), and the saved CSV still contains the blank rows.
