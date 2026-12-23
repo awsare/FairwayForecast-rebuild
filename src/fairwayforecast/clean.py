@@ -1,7 +1,6 @@
 """Cleaning helpers shared by the train and test pipelines."""
 import pandas as pd
 
-OUTLOOK_TO_INT = {'sunny': 1, 'overcast': 2, 'rainy': 3, 'snow': 4}
 MONTH_TO_INT = {m: i + 1 for i, m in enumerate(
     ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])}
 
@@ -15,12 +14,10 @@ def keep_gaps(filled, original, max_gap=MAX_GAP):
 
 
 def encode_raw(df):
-    """Encode a raw csv frame: drop Season, parse Date, Event to binary, Outlook and Month to ints."""
+    """Encode a raw csv frame: drop Season, parse Date, Event to binary, Month to int. Outlook stays text until build_features."""
     df = df.drop(columns='Season')
     df['Date'] = pd.to_datetime(df['Date'], format='%Y-%m-%d')
     df['Event'] = df['Event'].notna().astype(int)
-    df['Outlook'] = df['Outlook'].map(OUTLOOK_TO_INT)
-    df['Fcst_Outlook'] = df['Fcst_Outlook'].map(OUTLOOK_TO_INT)
     df['Month'] = df['Month'].map(MONTH_TO_INT)
     return df
 

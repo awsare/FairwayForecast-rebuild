@@ -1,10 +1,21 @@
 """Feature building shared by the train and test pipelines."""
 
+import pandas as pd
+
 TO_DROP = ['Temperature', 'Humidity', 'Windy', 'Outlook']
+OUTLOOKS = ['sunny', 'overcast', 'rainy', 'snow']  # fixed so train and test get identical columns
+
+
+def one_hot_outlook(s):
+    """One-hot encode an outlook column; missing values stay NaN instead of becoming all zeros."""
+    dummies = pd.get_dummies(pd.Categorical(s, categories=OUTLOOKS), prefix=s.name, dtype=float)
+    dummies.index = s.index
+    return dummies.where(s.notna())
 
 
 def build_features(df):
     df = df.drop(columns=TO_DROP)
+    df = pd.concat([df.drop(columns='Fcst_Outlook'), one_hot_outlook(df['Fcst_Outlook'])], axis=1)
 
     df['lag_1'] = df['Crowdedness'].shift(1)
     df['lag_2'] = df['Crowdedness'].shift(2)
