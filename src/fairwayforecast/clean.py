@@ -1,6 +1,8 @@
 """Cleaning helpers shared by the train and test pipelines."""
 import pandas as pd
 
+from fairwayforecast.schema import validate_raw
+
 MONTH_TO_INT = {m: i + 1 for i, m in enumerate(
     ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])}
 
@@ -19,8 +21,8 @@ def keep_gaps(filled, original, max_gap=MAX_GAP):
 
 
 def encode_raw(df):
-    """Encode a raw csv frame: drop Season, parse Date, Event to binary, Month to int. Outlook stays text until build_features."""
-    df = df.drop(columns='Season')
+    """Check a raw csv frame against the schema, then encode it: drop Season, parse Date, Event to binary, Month to int. Outlook stays text until build_features."""
+    df = validate_raw(df).drop(columns='Season')
     df['Date'] = pd.to_datetime(df['Date'], format='%Y-%m-%d')
     df['Event'] = df['Event'].notna().astype(int)
     df['Month'] = df['Month'].map(MONTH_TO_INT)
