@@ -1,6 +1,6 @@
 # Data Cleaning
 
-Everything here happens in [notebooks/01_clean.ipynb](../notebooks/01_clean.ipynb).
+Everything here is run by [notebooks/01_clean.ipynb](../notebooks/01_clean.ipynb), using the functions in [src/fairwayforecast/clean.py](../src/fairwayforecast/clean.py).
 Input: `data/raw/golf_demand_expanded_train.csv`. Output: `data/processed/train_cleaned.csv`.
 
 ## Steps
