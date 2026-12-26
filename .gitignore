@@ -11,3 +11,4 @@ mlflow.db
 
 .env
 mlflow.db
+.vscode/
